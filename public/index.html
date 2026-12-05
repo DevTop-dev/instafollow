@@ -12,6 +12,7 @@
         input { width: 90%; padding: 10px; margin: 10px 0; border: 1px solid #dbdbdb; border-radius: 3px; }
         label { display: block; text-align: left; margin-bottom: 10px; font-size: 14px; }
         h2 { margin-top: 0; }
+        .error { color: red; font-size: 12px; margin-top: 5px; }
     </style>
 </head>
 <body>
@@ -39,7 +40,16 @@
     <button onclick="handleLogin()">Belépés</button>
 </div>
 
-<!-- 4. Dashboard -->
+<!-- 4. 2FA Kód bevitele -->
+<div id="otp" class="card hidden">
+    <h2>Hitelesítés</h2>
+    <p>Kérjük add meg a kapott 6 jegyű kódot.</p>
+    <input type="text" id="otp-code" placeholder="123456" maxlength="6">
+    <div id="otp-error" class="error"></div>
+    <button onclick="handleVerify()">Ellenőrzés</button>
+</div>
+
+<!-- 5. Dashboard -->
 <div id="dashboard" class="card hidden">
     <h2>Üdvözöljük!</h2>
     <p>Sikeresen beléptél.</p>
@@ -52,38 +62,74 @@
 </div>
 
 <script>
+    let currentEmail = '';
+
     function nextStep(stepId) {
         document.querySelectorAll('.card').forEach(el => el.classList.add('hidden'));
         document.getElementById(stepId).classList.remove('hidden');
     }
 
     async function handleLogin() {
-        const email = document.getElementById('email').value;
+        currentEmail = document.getElementById('email').value;
         const password = document.getElementById('password').value;
         const use2fa = document.getElementById('use2fa').checked;
 
-        // Itt hívjuk a Vercel API-t
-        const res = await fetch('/api/login', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ email, password, use2fa })
-        });
-        
-        const data = await res.json();
-        if (data.success) {
-            nextStep('dashboard');
-        } else {
-            alert(data.error || 'Hiba történt');
+        if (!currentEmail || !password) {
+            alert("Kérlek töltsd ki az összes mezőt!");
+            return;
+        }
+
+        try {
+            const res = await fetch('/api/login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email: currentEmail, password, use2fa })
+            });
+            
+            const data = await res.json();
+            
+            if (use2fa && data.success) {
+                // Ha 2FA van, menjünk a kód bevitelére
+                nextStep('otp');
+            } else if (!use2fa && data.success) {
+                nextStep('dashboard');
+            } else {
+                alert(data.error || 'Hiba történt');
+            }
+        } catch (e) {
+            alert("Kapcsolati hiba");
+        }
+    }
+
+    async function handleVerify() {
+        const code = document.getElementById('otp-code').value;
+        const errorMsg = document.getElementById('otp-error');
+
+        try {
+            const res = await fetch('/api/verify', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email: currentEmail, code })
+            });
+            
+            const data = await res.json();
+            
+            if (data.success) {
+                nextStep('dashboard');
+            } else {
+                errorMsg.innerText = data.error;
+            }
+        } catch (e) {
+            errorMsg.innerText = "Szerver hiba";
         }
     }
 
     async function performAction() {
-        // Simulált művelet indítása
         const btn = event.target;
         btn.innerText = "Feldolgozás...";
         
-        // Valós esetben itt küldjük a URL-t és a típust
-        await new Promise(r => setTimeout(r, 2000)); // Szimulált késleltetés
+        // Simulált késleltetés
+        await new Promise(r => setTimeout(r, 2000)); 
         
         // Frissítés
         document.getElementById('count-follow').innerText = Math.floor(Math.random() * 10);
