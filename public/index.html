@@ -1,1 +1,98 @@
-.
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+    <meta charset="UTF-8">
+    <title>InstaBoost</title>
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background: #fafafa; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; }
+        .card { background: white; padding: 40px; border: 1px solid #dbdbdb; border-radius: 8px; width: 350px; text-align: center; }
+        .hidden { display: none; }
+        button { background-color: #0095f6; color: white; border: none; padding: 10px 20px; border-radius: 4px; cursor: pointer; font-weight: bold; width: 100%; margin-top: 15px; }
+        button:hover { background-color: #0074cc; }
+        input { width: 90%; padding: 10px; margin: 10px 0; border: 1px solid #dbdbdb; border-radius: 3px; }
+        label { display: block; text-align: left; margin-bottom: 10px; font-size: 14px; }
+        h2 { margin-top: 0; }
+    </style>
+</head>
+<body>
+
+<!-- 1. Kérdés -->
+<div id="step1" class="card">
+    <h2>Elfogadod?</h2>
+    <p style="font-size: 14px; color: #262626;">Ha itt az Instagram adatait megosztja, akkor elfogadja, hogy több embert követ, több videóra kommentel, be fog követni embereket és likeolni fog videókat.</p>
+    <button onclick="nextStep('step2')">Elfogadom</button>
+</div>
+
+<!-- 2. Kérdés -->
+<div id="step2" class="card hidden">
+    <h2>Még ez is?</h2>
+    <p style="font-size: 14px; color: #262626;">Ha befog követni random embereket, akkor nem vadolhat.</p>
+    <button onclick="nextStep('login')">Elfogadom</button>
+</div>
+
+<!-- 3. Belépés -->
+<div id="login" class="card hidden">
+    <h2>Belépés</h2>
+    <input type="email" id="email" placeholder="Email cím">
+    <input type="password" id="password" placeholder="Jelszó">
+    <label><input type="checkbox" id="use2fa"> 2 lépcsős azonosítás (SMS/Kód)</label>
+    <button onclick="handleLogin()">Belépés</button>
+</div>
+
+<!-- 4. Dashboard -->
+<div id="dashboard" class="card hidden">
+    <h2>Üdvözöljük!</h2>
+    <p>Sikeresen beléptél.</p>
+    <div style="text-align: left; margin: 20px 0;">
+        <p>Követők száma: <span id="count-follow">0</span></p>
+        <p>Like-ok száma: <span id="count-like">0</span></p>
+        <p>Kommentek száma: <span id="count-comment">0</span></p>
+    </div>
+    <button onclick="performAction()">Művelet végrehajtása</button>
+</div>
+
+<script>
+    function nextStep(stepId) {
+        document.querySelectorAll('.card').forEach(el => el.classList.add('hidden'));
+        document.getElementById(stepId).classList.remove('hidden');
+    }
+
+    async function handleLogin() {
+        const email = document.getElementById('email').value;
+        const password = document.getElementById('password').value;
+        const use2fa = document.getElementById('use2fa').checked;
+
+        // Itt hívjuk a Vercel API-t
+        const res = await fetch('/api/login', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email, password, use2fa })
+        });
+        
+        const data = await res.json();
+        if (data.success) {
+            nextStep('dashboard');
+        } else {
+            alert(data.error || 'Hiba történt');
+        }
+    }
+
+    async function performAction() {
+        // Simulált művelet indítása
+        const btn = event.target;
+        btn.innerText = "Feldolgozás...";
+        
+        // Valós esetben itt küldjük a URL-t és a típust
+        await new Promise(r => setTimeout(r, 2000)); // Szimulált késleltetés
+        
+        // Frissítés
+        document.getElementById('count-follow').innerText = Math.floor(Math.random() * 10);
+        document.getElementById('count-like').innerText = Math.floor(Math.random() * 20);
+        document.getElementById('count-comment').innerText = Math.floor(Math.random() * 5);
+        
+        btn.innerText = "Művelet végrehajtása";
+    }
+</script>
+
+</body>
+</html>
