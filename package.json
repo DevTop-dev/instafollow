@@ -2,8 +2,11 @@
   "name": "instafollow",
   "version": "1.0.0",
   "private": true,
+  "engines": { "node": "22.x" },
   "dependencies": {
-    "@vercel/node": "^3.2.0"
+    "@sparticuz/chromium": "latest",
+    "@vercel/node": "^3.2.0",
+    "playwright-core": "^1.49.0"
   },
   "devDependencies": {
     "@types/node": "^20.0.0",
