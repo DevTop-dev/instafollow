@@ -1,7 +1,7 @@
 {
   "functions": {
     "src/api/*.ts": {
-      "runtime": "nodejs18.x"
+      "runtime": "vercel@next"
     }
   },
   "regions": ["iad1"]
